@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Esora - İndirim Kodu</title>
+  <style>
+    /* AYARLAR VE TASARIM */
+    * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      /* Arka plan rengi veya görseli buraya */
+      background: radial-gradient(circle at top center, #1f2937, #020617 80%);
+      color: #111827;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .shell { width: 100%; padding: 20px; display: flex; justify-content: center; }
+
+    .card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 24px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      padding: 32px 28px;
+      position: relative;
+    }
+
+    /* HEADER */
+    .brand-header { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 24px; }
+    .logo-large { max-width: 160px; height: auto; margin-bottom: 12px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600;
+      padding: 4px 10px; border-radius: 999px; background: #ecfdf5; color: #047857;
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .pill-dot { width: 6px; height: 6px; border-radius: 50%; background: #10b981; }
+
+    /* METİNLER */
+    h1 { font-size: 26px; font-weight: 700; margin: 16px 0 8px; text-align: center; }
+    .subtitle { font-size: 14px; line-height: 1.5; color: #6b7280; text-align: center; margin: 0 0 24px; }
+
+    /* FORM */
+    form { display: flex; flex-direction: column; gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: 13px; font-weight: 600; color: #374151; margin-left: 2px; }
+    
+    .input-field {
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid #e5e7eb;
+      font-size: 16px; outline: none; background: #f9fafb; transition: all 0.2s ease;
+    }
+    .input-field:focus { border-color: #111827; background: #fff; }
+
+    /* CHECKBOX */
+    .consent-row { display: flex; align-items: flex-start; gap: 10px; margin-top: 4px; }
+    .consent-row input { margin-top: 3px; accent-color: #111827; width: 16px; height: 16px; }
+    .consent-label { font-size: 12px; line-height: 1.5; color: #6b7280; }
+    .consent-link { color: #111827; text-decoration: underline; font-weight: 500; }
+
+    /* BUTONLAR */
+    .btn-primary {
+      width: 100%; margin-top: 10px; padding: 14px; background: #111827; border: none;
+      color: #ffffff; font-size: 16px; font-weight: 600; border-radius: 12px; cursor: pointer;
+    }
+    .btn-primary:disabled { background: #9ca3af; cursor: not-allowed; }
+
+    /* BAŞARI EKRANI */
+    #successSection { display: none; text-align: center; animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    
+    #successTitle { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+    #successBox {
+      background: #f3f4f6; border: 2px dashed #d1d5db; color: #111827; border-radius: 12px;
+      padding: 16px; font-family: monospace; font-size: 24px; font-weight: 700; margin-bottom: 16px;
+    }
+    .success-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .full-width-action { grid-column: span 2; }
+    
+    .btn-secondary {
+      padding: 10px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+      font-size: 13px; font-weight: 500; color: #374151; cursor: pointer;
+    }
+    #returnBtn { width: 100%; padding: 14px; background: #059669; color: white; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; }
+    
+    .footer-hint { margin-top: 24px; font-size: 11px; color: #9ca3af; text-align: center; }
+
+    /* TOAST MESAJI */
+    #messageToast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #374151; color: #fff; padding: 10px 20px; border-radius: 50px;
+      font-size: 13px; display: none; z-index: 100;
+    }
+  </style>
+</head>
+<body>
+
+<div class="shell">
+  <div class="card">
+    
+    <div class="brand-header">
+      <img src="https://cdn.myikas.com/images/theme-images/aa440bfa-c2bc-4310-909b-7524941cee0c/image_1080.webp" alt="Esora" class="logo-large" />
+      <div class="pill"><span class="pill-dot"></span>Pop-Up Özel İndirim</div>
+    </div>
+
+    <div id="formContainer">
+      <h1>Kodunu Al</h1>
+      <p class="subtitle">Bilgilerini gir, Esora online mağazada kullanabileceğin kişiye özel indirim kodun anında ekranda görünsün.</p>
+
+      <form id="discountForm" onsubmit="submitForm(event)">
+        <div class="field"><label>İsim</label><input id="name" class="input-field" placeholder="Adın" required /></div>
+        <div class="field"><label>Soyisim</label><input id="surname" class="input-field" placeholder="Soyadın" required /></div>
+        <div class="field"><label>E-posta</label><input id="email" class="input-field" type="email" placeholder="ornek@eposta.com" required /></div>
+        <div class="field"><label>Telefon</label><input id="phone" class="input-field" type="tel" placeholder="05XX XXX XX XX" required /></div>
+
+        <div class="consent-row">
+          <input id="consent" type="checkbox" required checked />
+          <label for="consent" class="consent-label">
+            Esora iletişimlerini, <a href="https://esora.shop/pages/privacy-policy" target="_blank" class="consent-link">Gizlilik Politikası</a> 
+            ve <a href="https://esora.shop/pages/terms-conditions" target="_blank" class="consent-link">Kullanım Koşulları</a>'nı kabul ediyorum.
+          </label>
+        </div>
+
+        <button type="submit" class="btn-primary" id="submitBtn">Kodu Göster</button>
+      </form>
+    </div>
+
+    <div id="successSection">
+      <div id="successTitle">Kodun Hazır! 🎉</div>
+      <p class="subtitle" style="margin-bottom:16px;">Ödeme aşamasında bu kodu kullanarak indiriminden yararlanabilirsin.</p>
+
+      <div id="successBox">...</div>
+      
+      <div class="success-actions">
+        <button class="btn-secondary" type="button" onclick="copyCode()">📋 Kopyala</button>
+        <button class="btn-secondary" type="button" onclick="shareCode()">📤 Paylaş</button>
+        <button class="btn-secondary full-width-action" type="button" onclick="window.print()">🖨️ Ekran Görüntüsü</button>
+      </div>
+
+      <button id="returnBtn" onclick="window.location.href='https://esora.shop'">Alışverişe Başla</button>
+    </div>
+
+    <div class="footer-hint">Kişisel verileriniz güvenle saklanır.</div>
+  </div>
+</div>
+
+<div id="messageToast">Mesaj</div>
+
+<script>
+  // ******************************************************
+  // 1. ADIMDA ALDIĞIN LİNKİ BURAYA YAPIŞTIR (TIRNAK İÇİNE)
+  // ******************************************************
+  const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzKtrEj3KVxnpT5jFwKQjFng32L-HXimIvED8TfapvcvOXJxTPekm1zdLuGAtUMADoc/exec'; 
+
+  var lastCodeValue = '';
+
+  function normalizePhone(raw) {
+    if (!raw) return null;
+    var cleaned = raw.replace(/\D/g, ''); 
+    if (cleaned.length === 12 && cleaned.indexOf('90') === 0) return '+' + cleaned;
+    if (cleaned.length === 11 && cleaned.startsWith('05')) return '+9' + cleaned;
+    if (cleaned.length === 10 && cleaned.startsWith('5')) return '+90' + cleaned;
+    return null;
+  }
+
+  function submitForm(e) {
+    e.preventDefault();
+    
+    // Konfigürasyon kontrolü
+    if(GOOGLE_SCRIPT_URL.includes("AKfycbw") === false) {
+      alert("Lütfen HTML dosyasındaki GOOGLE_SCRIPT_URL kısmına kendi script linkinizi yapıştırın.");
+      return;
+    }
+
+    var name = document.getElementById('name').value.trim();
+    var surname = document.getElementById('surname').value.trim();
+    var email = document.getElementById('email').value.trim();
+    var phoneRaw = document.getElementById('phone').value.trim();
+    var consent = document.getElementById('consent').checked;
+
+    if(!consent) { showToast('Lütfen şartları kabul ediniz.', true); return; }
+
+    var normalizedPhone = normalizePhone(phoneRaw);
+    if (!normalizedPhone) { showToast('Geçerli bir telefon numarası giriniz.', true); return; }
+
+    var btn = document.getElementById('submitBtn');
+    var originalText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'İşleniyor...';
+
+    // Veriyi hazırla
+    var formData = { name, surname, email, phone: normalizedPhone, consent };
+
+    // Google Apps Script'e gönder (POST request)
+    fetch(GOOGLE_SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify(formData)
+    })
+    .then(response => response.json())
+    .then(res => {
+      btn.disabled = false;
+      btn.textContent = originalText;
+
+      if (res.success) {
+        lastCodeValue = res.code;
+        document.getElementById('formContainer').style.display = 'none';
+        document.getElementById('successSection').style.display = 'block';
+        document.getElementById('successBox').textContent = lastCodeValue;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        if(res.error === 'NO_CODES_LEFT') alert("Üzgünüz, tüm indirim kodları tükendi.");
+        else alert('Bir hata oluştu: ' + res.error);
+      }
+    })
+    .catch(error => {
+      btn.disabled = false;
+      btn.textContent = originalText;
+      console.error(error);
+      alert('Sunucuyla bağlantı hatası. İnternetinizi kontrol edin.');
+    });
+  }
+
+  function showToast(msg, isError) {
+    var el = document.getElementById('messageToast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    el.style.backgroundColor = isError ? '#ef4444' : '#10b981';
+    setTimeout(() => { el.style.display = 'none'; }, 3000);
+  }
+
+  function copyCode() {
+    if (!lastCodeValue) return;
+    navigator.clipboard.writeText(lastCodeValue)
+      .then(() => showToast('Kopyalandı!', false))
+      .catch(() => showToast('Kopyalanamadı', true));
+  }
+
+  function shareCode() {
+    if (navigator.share) {
+      navigator.share({ title: 'Esora İndirim', text: 'Kodum: ' + lastCodeValue, url: 'https://esora.shop' }).catch(()=>{});
+    } else {
+      copyCode(); showToast('Kod kopyalandı.', false);
+    }
+  }
+</script>
+
+</body>
+</html>
