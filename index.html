@@ -154,7 +154,7 @@
 
 <script>
   // ******************************************************
-  // 1. ADIMDA ALDIĞIN LİNKİ BURAYA YAPIŞTIR (TIRNAK İÇİNE)
+  // 1. Google Apps Script'ten aldığın linki tırnak içine yapıştır:
   // ******************************************************
   const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzKtrEj3KVxnpT5jFwKQjFng32L-HXimIvED8TfapvcvOXJxTPekm1zdLuGAtUMADoc/exec'; 
 
@@ -172,9 +172,9 @@
   function submitForm(e) {
     e.preventDefault();
     
-    // Konfigürasyon kontrolü
-    if(GOOGLE_SCRIPT_URL.includes("AKfycbw") === false) {
-      alert("Lütfen HTML dosyasındaki GOOGLE_SCRIPT_URL kısmına kendi script linkinizi yapıştırın.");
+    // O hatalı kontrolü sildim. Artık sadece linkin dolu olup olmadığına bakıyoruz.
+    if(!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("BURAYA_KOYDUGUN")) {
+      alert("Lütfen HTML kodunun içindeki 'const GOOGLE_SCRIPT_URL' kısmına Google'dan aldığınız linki yapıştırın.");
       return;
     }
 
@@ -222,7 +222,7 @@
       btn.disabled = false;
       btn.textContent = originalText;
       console.error(error);
-      alert('Sunucuyla bağlantı hatası. İnternetinizi kontrol edin.');
+      alert('Sunucuyla bağlantı hatası. Linki doğru yapıştırdığınızdan emin olun (exec ile bitmeli).');
     });
   }
 
