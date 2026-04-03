@@ -466,6 +466,12 @@
           <span class="error-message" role="alert">Geçerli bir telefon numarası gir.</span>
         </div>
 
+        <div class="field" id="birthdayField">
+          <label for="birthday">Doğum Günü</label>
+          <input id="birthday" class="input-field" type="text" placeholder="GG/AA/YYYY" required inputmode="numeric" autocomplete="bday" />
+          <span class="error-message" role="alert">Geçerli bir doğum tarihi gir (GG/AA/YYYY).</span>
+        </div>
+
         <div class="consent-row">
           <input id="consent" type="checkbox" required checked />
           <label for="consent" class="consent-label">
@@ -533,6 +539,28 @@
   });
 
   // ======================================================
+  // BIRTHDAY FORMATTING
+  // ======================================================
+  document.getElementById('birthday').addEventListener('input', function(e) {
+    var val = e.target.value.replace(/\D/g, '');
+    if (val.length > 8) val = val.slice(0, 8);
+    if (val.length > 4) val = val.slice(0,2) + '/' + val.slice(2,4) + '/' + val.slice(4);
+    else if (val.length > 2) val = val.slice(0,2) + '/' + val.slice(2);
+    e.target.value = val;
+  });
+
+  function parseBirthday(raw) {
+    if (!raw) return null;
+    var parts = raw.split('/');
+    if (parts.length !== 3) return null;
+    var day = parseInt(parts[0], 10);
+    var month = parseInt(parts[1], 10);
+    var year = parseInt(parts[2], 10);
+    if (day < 1 || day > 31 || month < 1 || month > 12 || year < 1900 || year > new Date().getFullYear()) return null;
+    return year + '-' + String(month).padStart(2,'0') + '-' + String(day).padStart(2,'0');
+  }
+
+  // ======================================================
   // INLINE VALIDATION
   // ======================================================
   function validateField(fieldId) {
@@ -549,6 +577,8 @@
       isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
     } else if (fieldId === 'phone') {
       isValid = normalizePhone(val) !== null;
+    } else if (fieldId === 'birthday') {
+      isValid = parseBirthday(val) !== null;
     }
 
     if (isValid) {
@@ -561,7 +591,7 @@
     return isValid;
   }
 
-  ['name', 'surname', 'email', 'phone'].forEach(function(id) {
+  ['name', 'surname', 'email', 'phone', 'birthday'].forEach(function(id) {
     document.getElementById(id).addEventListener('blur', function() {
       if (this.value.trim()) validateField(id);
     });
@@ -589,7 +619,7 @@
             phone_number: profileData.phone,
             first_name: profileData.name,
             last_name: profileData.surname,
-            properties: { consent_given: profileData.consent, source: 'popup_discount_form' }
+            properties: { consent_given: profileData.consent, source: 'popup_discount_form', birthday: profileData.birthday }
           }
         },
         company_id: KLAVIYO_PUBLIC_KEY
@@ -639,7 +669,7 @@
 
     // Validate all fields
     var allValid = true;
-    ['name', 'surname', 'email', 'phone'].forEach(function(id) {
+    ['name', 'surname', 'email', 'phone', 'birthday'].forEach(function(id) {
       if (!validateField(id)) allValid = false;
     });
     if (!allValid) return;
@@ -648,6 +678,7 @@
     var surname = document.getElementById('surname').value.trim();
     var email = document.getElementById('email').value.trim();
     var phoneRaw = document.getElementById('phone').value.trim();
+    var birthdayRaw = document.getElementById('birthday').value.trim();
     var consent = document.getElementById('consent').checked;
 
     if (!consent) { showToast('Lütfen şartları kabul ediniz.', true); return; }
@@ -655,11 +686,14 @@
     var normalizedPhone = normalizePhone(phoneRaw);
     if (!normalizedPhone) { showToast('Geçerli bir telefon numarası giriniz.', true); return; }
 
+    var birthday = parseBirthday(birthdayRaw);
+    if (!birthday) { showToast('Geçerli bir doğum tarihi giriniz.', true); return; }
+
     var btn = document.getElementById('submitBtn');
     btn.classList.add('loading');
     btn.disabled = true;
 
-    var formData = { name: name, surname: surname, email: email, phone: normalizedPhone, consent: consent };
+    var formData = { name: name, surname: surname, email: email, phone: normalizedPhone, birthday: birthday, consent: consent };
 
     fetch(GOOGLE_SCRIPT_URL, {
       method: "POST",
