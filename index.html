@@ -616,7 +616,7 @@
   // ======================================================
   function klaviyoIdentify(profileData) {
     if (!KLAVIYO_PUBLIC_KEY || KLAVIYO_PUBLIC_KEY === 'YOUR_KLAVIYO_PUBLIC_KEY') return Promise.resolve();
-    return fetch('https://a.klaviyo.com/client/profiles/', {
+    return fetch(`https://a.klaviyo.com/client/profiles/?company_id=${KLAVIYO_PUBLIC_KEY}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'revision': '2024-10-15' },
       body: JSON.stringify({
@@ -629,15 +629,14 @@
             last_name: profileData.surname,
             properties: { consent_given: profileData.consent, source: 'popup_discount_form', birthday: profileData.birthday }
           }
-        },
-        company_id: KLAVIYO_PUBLIC_KEY
+        }
       })
     }).catch(function(err) { console.error('Klaviyo identify error:', err); });
   }
 
   function klaviyoTrackEvent(profileData, discountCode) {
     if (!KLAVIYO_PUBLIC_KEY || KLAVIYO_PUBLIC_KEY === 'YOUR_KLAVIYO_PUBLIC_KEY') return Promise.resolve();
-    return fetch('https://a.klaviyo.com/client/events/', {
+    return fetch(`https://a.klaviyo.com/client/events/?company_id=${KLAVIYO_PUBLIC_KEY}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'revision': '2024-10-15' },
       body: JSON.stringify({
@@ -658,8 +657,7 @@
             },
             properties: { discount_code: discountCode, source: 'popup_discount_form' }
           }
-        },
-        company_id: KLAVIYO_PUBLIC_KEY
+        }
       })
     }).catch(function(err) { console.error('Klaviyo track error:', err); });
   }
