@@ -490,12 +490,12 @@
         <path d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
       </svg>
 
-      <div id="successTitle">Kodun Hazır!</div>
-      <p class="subtitle" style="margin-bottom:16px;">Ödeme aşamasında bu kodu kullanarak indiriminden yararlanabilirsin.</p>
+      <div id="successTitle">Teşekkürler!</div>
+      <p id="successSubtitle" class="subtitle" style="margin-bottom:16px;">Ödeme aşamasında bu kodu kullanarak indiriminden yararlanabilirsin.</p>
 
       <div id="successBox">...</div>
 
-      <div class="success-actions">
+      <div class="success-actions" id="successActions">
         <button class="btn-secondary" type="button" onclick="copyCode()">Kopyala</button>
         <button class="btn-secondary" type="button" onclick="shareCode()">Paylaş</button>
       </div>
@@ -515,6 +515,7 @@
   // ======================================================
   const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx0odUQABCS4FipWe7ORBfBCJQIiLn-lFpj7wuRrhu4-KW6NSRp0jtKL7Nie1LD4cCA/exec';
   const KLAVIYO_PUBLIC_KEY = 'UUPrxA';
+  const CAMPAIGN_ACTIVE = false; // true = kod göster, false = "Bir sonraki pop-up'ta görüşmek üzere"
 
   var lastCodeValue = '';
 
@@ -701,6 +702,18 @@
 
     var formData = { name: name, surname: surname, email: email, phone: normalizedPhone, birthday: birthday, consent: consent };
 
+    if (!CAMPAIGN_ACTIVE) {
+      // Kampanya kapalı: sadece Klaviyo'ya gönder, kod gösterme
+      if (formData.consent) {
+        klaviyoIdentify(formData);
+        klaviyoTrackEvent(formData, null);
+      }
+      btn.classList.remove('loading');
+      btn.disabled = false;
+      showInactiveSuccess();
+      return;
+    }
+
     fetch(GOOGLE_SCRIPT_URL, {
       method: "POST",
       body: JSON.stringify(formData)
@@ -712,25 +725,11 @@
 
       if (res.success) {
         lastCodeValue = res.code;
-
-        // Fade out form
-        var formEl = document.getElementById('formContainer');
-        formEl.style.opacity = '0';
-        formEl.style.transform = 'translateY(-10px)';
-
-        setTimeout(function() {
-          formEl.style.display = 'none';
-          var successEl = document.getElementById('successSection');
-          successEl.style.display = 'block';
-          document.getElementById('successBox').textContent = lastCodeValue;
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }, 300);
-
-        // Klaviyo — fire-and-forget, only if consent given
         if (formData.consent) {
           klaviyoIdentify(formData);
           klaviyoTrackEvent(formData, lastCodeValue);
         }
+        showActiveSuccess(lastCodeValue);
       } else {
         if (res.error === 'NO_CODES_LEFT') {
           showToast('Üzgünüz, tüm indirim kodları tükendi.', true);
@@ -750,6 +749,37 @@
   // ======================================================
   // UTILITIES
   // ======================================================
+  function showActiveSuccess(code) {
+    document.getElementById('successTitle').textContent = 'Kodun Hazır!';
+    document.getElementById('successSubtitle').textContent = 'Ödeme aşamasında bu kodu kullanarak indiriminden yararlanabilirsin.';
+    document.getElementById('successBox').style.display = 'block';
+    document.getElementById('successBox').textContent = code;
+    document.getElementById('successActions').style.display = 'flex';
+    document.getElementById('returnBtn').textContent = 'Alışverişe Başla';
+    revealSuccess();
+  }
+
+  function showInactiveSuccess() {
+    document.getElementById('successTitle').textContent = 'Bir sonraki pop-up\'ta görüşmek üzere!';
+    document.getElementById('successSubtitle').textContent = 'Bilgilerin kaydedildi. Seni yakında özel kampanyalarımızdan haberdar edeceğiz.';
+    document.getElementById('successBox').style.display = 'none';
+    document.getElementById('successActions').style.display = 'none';
+    document.getElementById('returnBtn').textContent = 'Mağazayı Keşfet';
+    revealSuccess();
+  }
+
+  function revealSuccess() {
+    var formEl = document.getElementById('formContainer');
+    formEl.style.opacity = '0';
+    formEl.style.transform = 'translateY(-10px)';
+    setTimeout(function() {
+      formEl.style.display = 'none';
+      var successEl = document.getElementById('successSection');
+      successEl.style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 300);
+  }
+
   function showToast(msg, isError) {
     var el = document.getElementById('messageToast');
     el.textContent = msg;
